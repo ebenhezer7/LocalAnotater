@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roboflow Dataset Studio — Konverter &amp; Validator Batch Offline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script id="jszip-cdn" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --indigo-50: #eef2ff;
+            --indigo-100: #e0e7ff;
+            --indigo-500: #6366f1;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --green-50: #f0fdf4;
+            --green-200: #bbf7d0;
+            --green-600: #16a34a;
+            --green-700: #15803d;
+            --red-50: #fef2f2;
+            --red-200: #fecaca;
+            --red-600: #dc2626;
+            --red-700: #b91c1c;
+            --amber-50: #fffbeb;
+            --amber-200: #fde68a;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+            --brand-color: var(--indigo-600);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-page);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            accent-color: var(--brand-color);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin-inline: auto;
+            padding-inline: 1.25rem;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--slate-900) 0%, #1e1b4b 100%);
+            color: #ffffff;
+            padding-block: 1.35rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--indigo-500), var(--indigo-700));
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            margin: 0.15rem 0 0;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .header-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .pill-badge.secure {
+            background: rgba(22, 163, 74, 0.2);
+            border-color: rgba(74, 222, 128, 0.35);
+            color: #bbf7d0;
+        }
+
+        /* Main Grid */
+        main {
+            flex: 1;
+            padding-block: 1.5rem 2.5rem;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: #fcfdff;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .card-header h2 i {
+            color: var(--indigo-600);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            line-height: 1.45;
+            border: 1px solid transparent;
+        }
+
+        .alert i {
+            margin-top: 0.15rem;
+            flex-shrink: 0;
+        }
+
+        .alert-info {
+            background: var(--indigo-50);
+            border-color: var(--indigo-100);
+            color: #312e81;
+        }
+
+        .alert-warn {
+            background: var(--amber-50);
+            border-color: var(--amber-200);
+            color: #78350f;
+        }
+
+        .alert-danger {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: #7f1d1d;
+        }
+
+        .alert-success {
+            background: var(--green-50);
+            border-color: var(--green-200);
+            color: #14532d;
+        }
+
+        .alert[hidden] {
+            display: none;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            position: relative;
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 1.75rem 1.25rem;
+            text-align: center;
+            background: var(--bg-subtle);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .dropzone:hover,
+        .dropzone:focus-within {
+            border-color: var(--indigo-500);
+            background: var(--indigo-50);
+        }
+
+        .dropzone.is-dragover {
+            border-color: var(--indigo-600);
+            background: var(--indigo-100);
+            transform: scale(0.995);
+        }
+
+        .dropzone-icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 0.75rem;
+            border-radius: 50%;
+            background: #ffffff;
+            color: var(--indigo-600);
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dropzone-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .dropzone-sub {
+            margin: 0.3rem 0 0.9rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .file-input-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .queue-bar {
+            margin-top: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .queue-count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .queue-count-pill.valid {
+            background: var(--green-50);
+            color: var(--green-700);
+            border-color: var(--green-200);
+        }
+
+        .queue-count-pill.warn {
+            background: var(--amber-50);
+            color: var(--amber-700);
+            border-color: var(--amber-200);
+        }
+
+        .queue-count-pill.error {
+            background: var(--red-50);
+            color: var(--red-700);
+            border-color: var(--red-200);
+        }
+
+        /* Controls & Forms */
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.45rem;
+        }
+
+        .form-hint {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .option-card {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            background: #ffffff;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .option-card:hover {
+            border-color: var(--indigo-500);
+        }
+
+        .option-card:has(input:checked) {
+            border-color: var(--indigo-600);
+            background: var(--indigo-50);
+        }
+
+        .option-card input {
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .option-title {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .option-desc {
+            display: block;
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+            margin-top: 0.1rem;
+        }
+
+        .mode-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        select.form-select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        select.form-select:focus-visible,
+        button:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--indigo-600);
+            outline-offset: 2px;
+        }
+
+        .range-panel {
+            margin-top: 0.65rem;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .range-panel[hidden] {
+            display: none;
+        }
+
+        .range-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.45rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .checkbox-inline {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            margin-top: 0.65rem;
+        }
+
+        .checkbox-inline input {
+            margin-top: 0.18rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.62rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            font-size: 0.78rem;
+            padding: 0.42rem 0.72rem;
+        }
+
+        .btn-primary {
+            background: var(--indigo-600);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--indigo-700);
+        }
+
+        .btn-success {
+            background: var(--green-600);
+            color: #ffffff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: var(--green-700);
+        }
+
+        .btn-danger-outline {
+            background: #ffffff;
+            color: var(--red-600);
+            border-color: var(--red-200);
+        }
+
+        .btn-danger-outline:hover:not(:disabled) {
+            background: var(--red-50);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-subtle);
+        }
+
+        .actions-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 1.15rem;
+        }
+
+        .actions-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 760px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.95rem 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-value {
+            margin-top: 0.35rem;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .stat-value.success {
+            color: var(--green-600);
+        }
+
+        .stat-value.danger {
+            color: var(--red-600);
+        }
+
+        .stat-value.indigo {
+            color: var(--indigo-600);
+        }
+
+        .stat-sub {
+            margin-top: 0.2rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Progress Bar */
+        .progress-card-body {
+            padding: 1rem 1.25rem;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.83rem;
+        }
+
+        .progress-filename {
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .progress-pct {
+            font-weight: 700;
+            color: var(--indigo-600);
+            font-variant-numeric: tabular-nums;
+        }
+
+        progress.batch-progress {
+            appearance: none;
+            display: block;
+            width: 100%;
+            height: 12px;
+            border: 0 solid;
+            border-radius: 1e5px;
+            overflow: clip;
+            background: var(--bg-subtle);
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+            container-type: inline-size;
+            --progress-bar-fill: linear-gradient(90deg, var(--indigo-600), var(--indigo-500));
+        }
+
+        progress.batch-progress::-webkit-progress-bar {
+            background: transparent;
+        }
+
+        progress.batch-progress::-webkit-progress-value {
+            background: var(--progress-bar-fill);
+            border-radius: 1e5px;
+            transition: inline-size 0.25s ease;
+        }
+
+        progress.batch-progress::-moz-progress-bar {
+            background: var(--progress-bar-fill);
+            border-radius: 1e5px;
+            transition: inline-size 0.25s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            progress.batch-progress::-webkit-progress-value {
+                transition: none;
+            }
+
+            progress.batch-progress::-moz-progress-bar {
+                transition: none;
+            }
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .tab-btn[aria-pressed="true"] {
+            background: var(--indigo-600);
+            border-color: var(--indigo-600);
+            color: #ffffff;
+        }
+
+        /* Responsive Table */
+        .table-wrapper {
+            overflow: auto;
+            max-inline-size: 100%;
+            max-block-size: 560px;
+            container-type: inline-size;
+            border-top: 1px solid var(--border-color);
+        }
+
+        table.results-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            font-size: 0.82rem;
+            --col-res: "Resolusi Baru";
+            --col-size: "Ukuran (Asli -> Baru)";
+            --col-status: "Validasi Roboflow";
+            --col-action: "Aksi";
+        }
+
+        .results-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 2;
+            background: var(--bg-subtle);
+        }
+
+        .results-table th {
+            padding: 0.7rem 0.85rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .results-table tbody tr {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 74px;
+            transition: background-color 0.12s ease;
+        }
+
+        @supports not (content-visibility: auto) {
+            .results-table tbody tr {
+                contain: layout style paint;
+            }
+        }
+
+        .results-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .results-table tbody th,
+        .results-table tbody td {
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .results-table tbody th {
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        .file-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-width: 210px;
+        }
+
+        .thumb-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            flex-shrink: 0;
+        }
+
+        .thumb-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            border: 1px solid var(--red-200);
+            background: var(--red-50);
+            color: var(--red-600);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .file-name-new {
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .file-name-orig {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+            word-break: break-word;
+        }
+
+        .mono-num {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sub-detail {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 0.12rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-badge.pass {
+            background: var(--green-50);
+            color: var(--green-700);
+            border: 1px solid var(--green-200);
+        }
+
+        .status-badge.fail {
+            background: var(--red-50);
+            color: var(--red-700);
+            border: 1px solid var(--red-200);
+        }
+
+        .status-badge.pending {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .savings-tag {
+            display: inline-block;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 0.1rem 0.42rem;
+            border-radius: 6px;
+            margin-left: 0.25rem;
+        }
+
+        .savings-tag.good {
+            background: var(--green-50);
+            color: var(--green-700);
+        }
+
+        .savings-tag.warn {
+            background: var(--amber-50);
+            color: var(--amber-700);
+        }
+
+        .empty-state {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.2rem;
+            color: var(--border-strong);
+            margin-bottom: 0.75rem;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.88rem;
+        }
+
+        /* Container Query Responsive Stacked Layout */
+        @container (width < 680px) {
+
+            .results-table,
+            .results-table thead,
+            .results-table tbody,
+            .results-table tr,
+            .results-table th,
+            .results-table td {
+                display: block;
+            }
+
+            .results-table thead {
+                display: none;
+            }
+
+            .results-table tbody tr {
+                margin: 0.75rem;
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+                overflow: hidden;
+                background: #ffffff;
+            }
+
+            .results-table tbody th {
+                background: var(--bg-subtle);
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .results-table tbody td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                text-align: right;
+            }
+
+            .results-table tbody td::before {
+                font-weight: 600;
+                color: var(--text-secondary);
+                text-align: left;
+            }
+
+            .results-table tbody td:nth-child(2)::before {
+                content: var(--col-res) ": ";
+            }
+
+            .results-table tbody td:nth-child(3)::before {
+                content: var(--col-size) ": ";
+            }
+
+            .results-table tbody td:nth-child(4)::before {
+                content: var(--col-status) ": ";
+            }
+
+            .results-table tbody td:nth-child(5)::before {
+                content: var(--col-action) ": ";
+            }
+        }
+
+        /* Error Log Panel */
+        .error-log-box {
+            margin-top: 1rem;
+            border: 1px solid var(--red-200);
+            background: var(--red-50);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1rem;
+        }
+
+        .error-log-box[hidden] {
+            display: none;
+        }
+
+        .error-log-title {
+            margin: 0 0 0.5rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--red-700);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .error-log-list {
+            margin: 0;
+            padding-left: 1.2rem;
+            font-size: 0.8rem;
+            color: #7f1d1d;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .error-log-list li+li {
+            margin-top: 0.25rem;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            background: #ffffff;
+            padding-block: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                </div>
+                <div>
+                    <h1>Roboflow Dataset Studio</h1>
+                    <p>Konversi Batch, Kompresi Smart Auto &amp; Validasi Magic Bytes untuk YOLO Object Detection</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="pill-badge secure"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 100%
+                    Client-Side Offline</span>
+                <span class="pill-badge"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target: cat • bowl •
+                    bed</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="jszipErrorBanner" class="alert alert-danger" style="margin-bottom: 1.25rem;" hidden>
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>
+                <strong>Library JSZip gagal dimuat dari CDN (<code>cdnjs.cloudflare.com</code>).</strong>
+                Jika Anda membuka aplikasi ini secara offline untuk pertama kalinya, hubungkan ke internet sekali agar
+                browser dapat men-cache JSZip, atau tetap gunakan fitur <strong>Unduh Satuan</strong> per gambar yang
+                berjalan 100% tanpa CDN.
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Left Column: Input & Settings -->
+            <div class="stack">
+                <!-- Upload Card -->
+                <section class="card" aria-labelledby="uploadHeading">
+                    <div class="card-header">
+                        <h2 id="uploadHeading"><i class="fa-solid fa-images" aria-hidden="true"></i> 1. Antrean Gambar
+                            (25–100 Foto)</h2>
+                        <button type="button" id="clearQueueBtn" class="btn btn-secondary btn-sm" disabled>
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Kosongkan
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="dropzone" class="dropzone" tabindex="0" role="button"
+                            aria-label="Pilih atau seret dan lepas gambar dataset di sini">
+                            <input id="fileInput" class="file-input-hidden" type="file" multiple
+                                accept="image/*,.webp,.png,.jpg,.jpeg,.bmp,.avif,.gif">
+                            <div class="dropzone-icon" aria-hidden="true">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="dropzone-title">Seret &amp; lepas foto dataset ke sini</p>
+                            <p class="dropzone-sub">Mendukung WebP, PNG (alpha), JPG, AVIF, BMP • Batch ideal 25–100
+                                foto</p>
+                            <span class="btn btn-primary btn-sm" aria-hidden="true">
+                                <i class="fa-solid fa-folder-open"></i> Pilih File Gambar
+                            </span>
+                        </div>
+
+                        <div class="queue-bar">
+                            <span id="queueCountPill" class="queue-count-pill">
+                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                <span id="queueCountText">0 foto dipilih</span>
+                            </span>
+                            <button type="button" id="trimTo100Btn" class="btn btn-secondary btn-sm" hidden>
+                                <i class="fa-solid fa-scissors" aria-hidden="true"></i> Ambil 100 Pertama
+                            </button>
+                        </div>
+
+                        <div id="batchValidationAlert" class="alert alert-warn" style="margin-top: 0.85rem;" hidden>
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            <div>
+                                <div id="batchValidationMsg"></div>
+                                <label id="overrideWrapper" class="checkbox-inline" hidden>
+                                    <input type="checkbox" id="overrideUnder25">
+                                    <span><strong>Override Mode Uji:</strong> Izinkan memproses kurang dari 25 foto
+                                        untuk pengujian cepat.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pipeline Configuration Card -->
+                <section class="card" aria-labelledby="configHeading">
+                    <div class="card-header">
+                        <h2 id="configHeading"><i class="fa-solid fa-sliders" aria-hidden="true"></i> 2. Pengaturan
+                            Pipeline Roboflow</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Output Format -->
+                        <div class="form-group">
+                            <span class="form-label">Format Output &amp; Sanitasi Kanvas (#FFFFFF)</span>
+                            <div class="option-grid" role="radiogroup" aria-label="Format output gambar">
+                                <label class="option-card">
+                                    <input type="radio" name="outputFormat" value="image/jpeg" checked>
+                                    <span>
+                                        <span class="option-title">JPG (.jpg)</span>
+                                        <span class="option-desc">Default • Paling aman untuk Roboflow</span>
+                                    </span>
+                                </label>
+                                <label class="option-card">
+                                    <input type="radio" name="outputFormat" value="image/webp">
+                                    <span>
+                                        <span class="option-title">WebP (.webp)</span>
+                                        <span class="option-desc">Opsi kedua • Ukuran ekstra ringkas</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Compression Mode -->
+                        <div class="form-group">
+                            <span class="form-label">Algoritma Kompresi</span>
+                            <div class="mode-stack" role="radiogroup" aria-label="Mode kompresi">
+                                <label class="option-card">
+                                    <input type="radio" name="compressionMode" value="smart" checked>
+                                    <span>
+                                        <span class="option-title">Smart Auto — Anti-Bengkak (Default)</span>
+                                        <span class="option-desc">Mulai 0.85; turun bertahap (0.78 → 0.70 → 0.62) jika
+                                            hasil &ge; asli atau hemat &lt; 10%.</span>
+                                    </span>
+                                </label>
+                                <label class="option-card">
+                                    <input type="radio" name="compressionMode" value="balanced">
+                                    <span>
+                                        <span class="option-title">Seimbang (Kualitas Terkunci 85%)</span>
+                                        <span class="option-desc">Kualitas tetap 0.85 dengan pembersihan metadata EXIF
+                                            otomatis.</span>
+                                    </span>
+                                </label>
+                                <label class="option-card">
+                                    <input type="radio" name="compressionMode" value="manual">
+                                    <span>
+                                        <span class="option-title">Manual (10% – 100%)</span>
+                                        <span class="option-desc">Atur rasio kualitas secara presisi sesuai kebutuhan
+                                            eksperimen.</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <!-- Manual Slider Panel -->
+                            <div id="manualQualityPanel" class="range-panel" hidden>
+                                <div class="range-header">
+                                    <label for="manualQualityRange">Kualitas Output</label>
+                                    <span id="manualQualityValue" class="mono-num">85%</span>
+                                </div>
+                                <input id="manualQualityRange" type="range" min="10" max="100" step="1" value="85">
+                                <div id="manualHighWarn" class="alert alert-warn" style="margin-top: 0.6rem;" hidden>
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <span>Kualitas di atas 90% berpotensi memperbesar ukuran file hasil dibandingkan
+                                        file sumber WebP/PNG.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- YOLO Auto-Resize -->
+                        <div class="form-group">
+                            <label class="form-label" for="resizePreset">Auto-Resize Presisi untuk Training YOLO</label>
+                            <select id="resizePreset" class="form-select">
+                                <option value="1024" selected>1024px — Rekomendasi Detail Tinggi (cat, bowl, bed)
+                                </option>
+                                <option value="800">800px — Keseimbangan Detail &amp; Kecepatan</option>
+                                <option value="640">640px — Standar Input YOLO</option>
+                                <option value="original">Ukuran Asli (Pertahankan Dimensi Sumber)</option>
+                            </select>
+                            <span class="form-hint">Mempertahankan rasio aspek dengan
+                                <code>imageSmoothingQuality = 'high'</code> (tidak melakukan upscale pada gambar
+                                kecil).</span>
+
+                            <div id="originalDimWarning" class="alert alert-info" style="margin-top: 0.65rem;" hidden>
+                                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                                <div>
+                                    <strong>Mode Ukuran Asli Aktif:</strong> Foto beresolusi sangat besar (&gt; 1280px)
+                                    berisiko membengkak saat dikonversi ulang ke JPG.
+                                    <label class="checkbox-inline">
+                                        <input type="checkbox" id="safeCap1280" checked>
+                                        <span>Terapkan batas aman otomatis maks 1280px pada Smart Auto jika ukuran file
+                                            masih &ge; asli.</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="actions-row">
+                            <button type="button" id="startProcessBtn" class="btn btn-primary" disabled>
+                                <i class="fa-solid fa-bolt" aria-hidden="true"></i> Mulai Konversi &amp; Validasi Batch
+                            </button>
+                            <div class="actions-split">
+                                <button type="button" id="cancelProcessBtn" class="btn btn-danger-outline" disabled>
+                                    <i class="fa-solid fa-stop" aria-hidden="true"></i> Batalkan
+                                </button>
+                                <button type="button" id="downloadZipBtn" class="btn btn-success" disabled>
+                                    <i class="fa-solid fa-file-zipper" aria-hidden="true"></i> Unduh Semua (.ZIP)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Metrics Dashboard & Preview Table -->
+            <div class="stack">
+                <!-- Summary Cards -->
+                <section aria-label="Ringkasan Statistik Batch">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                <span>Total File</span>
+                                <i class="fa-solid fa-images" aria-hidden="true"></i>
+                            </div>
+                            <div id="statTotal" class="stat-value mono-num">0</div>
+                            <div class="stat-sub">Dalam antrean saat ini</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                <span>Lolos Validasi</span>
+                                <i class="fa-solid fa-circle-check" style="color: var(--green-600);"
+                                    aria-hidden="true"></i>
+                            </div>
+                            <div id="statSuccess" class="stat-value success mono-num">0</div>
+                            <div class="stat-sub">Magic bytes terverifikasi</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                <span>Gagal / Korup</span>
+                                <i class="fa-solid fa-circle-xmark" style="color: var(--red-600);"
+                                    aria-hidden="true"></i>
+                            </div>
+                            <div id="statFailed" class="stat-value danger mono-num">0</div>
+                            <div class="stat-sub">Dikecualikan dari ZIP</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                <span>Penghematan</span>
+                                <i class="fa-solid fa-compress" style="color: var(--indigo-600);"
+                                    aria-hidden="true"></i>
+                            </div>
+                            <div id="statSavings" class="stat-value indigo mono-num">0%</div>
+                            <div id="statSizeCompare" class="stat-sub mono-num">0.00 MB → 0.00 MB</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Progress Bar Card -->
+                <section class="card" aria-labelledby="progressLabel">
+                    <div class="progress-card-body">
+                        <div class="progress-meta">
+                            <span id="progressLabel" class="progress-filename">Menunggu file untuk diproses...</span>
+                            <span id="progressPct" class="progress-pct">0%</span>
+                        </div>
+                        <progress id="batchProgress" class="batch-progress" max="100" value="0"
+                            aria-labelledby="progressLabel"></progress>
+                        <div id="liveStatusAnnouncement" class="sr-only" role="status" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <!-- Results Table Card -->
+                <section class="card" aria-labelledby="resultsHeading">
+                    <div class="card-header">
+                        <h2 id="resultsHeading"><i class="fa-solid fa-table-list" aria-hidden="true"></i> Pratinjau
+                            &amp; Log Validasi Roboflow</h2>
+                        <div class="filter-tabs" role="group" aria-label="Filter status hasil">
+                            <button type="button" class="tab-btn" data-filter="all" aria-pressed="true">Semua (<span
+                                    id="countAll">0</span>)</button>
+                            <button type="button" class="tab-btn" data-filter="valid" aria-pressed="false">Lolos (<span
+                                    id="countValid">0</span>)</button>
+                            <button type="button" class="tab-btn" data-filter="failed" aria-pressed="false">Gagal (<span
+                                    id="countFailed">0</span>)</button>
+                        </div>
+                    </div>
+
+                    <div id="tableRegion" class="table-wrapper" tabindex="0" role="region"
+                        aria-labelledby="resultsHeading">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">File Output &amp; Sumber</th>
+                                    <th scope="col">Resolusi Baru</th>
+                                    <th scope="col">Ukuran (Asli → Baru)</th>
+                                    <th scope="col">Validasi Header Roboflow</th>
+                                    <th scope="col">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTbody">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <i class="fa-regular fa-images" aria-hidden="true"></i>
+                                            <p>Belum ada gambar di antrean. Seret 25–100 gambar ke area unggah untuk
+                                                memulai.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="errorLogBox" class="error-log-box" style="margin: 1rem;" hidden>
+                        <h3 class="error-log-title"><i class="fa-solid fa-bug" aria-hidden="true"></i> Log Error
+                            Validasi &amp; Dekode</h3>
+                        <ul id="errorLogList" class="error-log-list"></ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            Roboflow Dataset Studio • Pemrosesan gambar berjalan sepenuhnya di memori browser lokal (Canvas API + Magic
+            Bytes Validator + JSZip). Tidak ada data yang dikirim ke server mana pun.
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const MIN_BATCH = 25;
+            const MAX_BATCH = 100;
+            const SMART_QUALITY_STEPS = [0.85, 0.78, 0.70, 0.62];
+
+            const state = {
+                items: [],
+                isProcessing: false,
+                abortRequested: false,
+                activeFilter: 'all',
+                objectUrls: new Set()
+            };
+
+            const els = {
+                jszipErrorBanner: document.getElementById('jszipErrorBanner'),
+                dropzone: document.getElementById('dropzone'),
+                fileInput: document.getElementById('fileInput'),
+                clearQueueBtn: document.getElementById('clearQueueBtn'),
+                queueCountPill: document.getElementById('queueCountPill'),
+                queueCountText: document.getElementById('queueCountText'),
+                trimTo100Btn: document.getElementById('trimTo100Btn'),
+                batchValidationAlert: document.getElementById('batchValidationAlert'),
+                batchValidationMsg: document.getElementById('batchValidationMsg'),
+                overrideWrapper: document.getElementById('overrideWrapper'),
+                overrideUnder25: document.getElementById('overrideUnder25'),
+                manualQualityPanel: document.getElementById('manualQualityPanel'),
+                manualQualityRange: document.getElementById('manualQualityRange'),
+                manualQualityValue: document.getElementById('manualQualityValue'),
+                manualHighWarn: document.getElementById('manualHighWarn'),
+                resizePreset: document.getElementById('resizePreset'),
+                originalDimWarning: document.getElementById('originalDimWarning'),
+                safeCap1280: document.getElementById('safeCap1280'),
+                startProcessBtn: document.getElementById('startProcessBtn'),
+                cancelProcessBtn: document.getElementById('cancelProcessBtn'),
+                downloadZipBtn: document.getElementById('downloadZipBtn'),
+                statTotal: document.getElementById('statTotal'),
+                statSuccess: document.getElementById('statSuccess'),
+                statFailed: document.getElementById('statFailed'),
+                statSavings: document.getElementById('statSavings'),
+                statSizeCompare: document.getElementById('statSizeCompare'),
+                progressLabel: document.getElementById('progressLabel'),
+                progressPct: document.getElementById('progressPct'),
+                batchProgress: document.getElementById('batchProgress'),
+                liveStatusAnnouncement: document.getElementById('liveStatusAnnouncement'),
+                resultsTbody: document.getElementById('resultsTbody'),
+                countAll: document.getElementById('countAll'),
+                countValid: document.getElementById('countValid'),
+                countFailed: document.getElementById('countFailed'),
+                errorLogBox: document.getElementById('errorLogBox'),
+                errorLogList: document.getElementById('errorLogList'),
+                filterTabs: document.querySelectorAll('.tab-btn')
+            };
+
+            function checkJSZipAvailability() {
+                const available = typeof window.JSZip !== 'undefined';
+                els.jszipErrorBanner.hidden = available;
+                return available;
+            }
+
+            const jszipScript = document.getElementById('jszip-cdn');
+            if (jszipScript) {
+                jszipScript.addEventListener('error', () => {
+                    els.jszipErrorBanner.hidden = false;
+                    updateActionButtons();
+                });
+            }
+            window.addEventListener('load', () => {
+                checkJSZipAvailability();
+                updateActionButtons();
+            });
+
+            function formatBytes(bytes) {
+                if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+                if (bytes < 1024) return `${bytes} B`;
+                if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function formatMB(bytes) {
+                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function sanitizeBaseName(filename) {
+                const withoutExt = filename.replace(/\.[^/.]+$/, '');
+                const cleaned = withoutExt
+                    .replace(/[\\/:*?"<>|]/g, '_')
+                    .replace(/\s+/g, '_')
+                    .replace(/^_+|_+$/g, '');
+                return cleaned || 'image';
+            }
+
+            function getExtensionForMime(mime) {
+                return mime === 'image/webp' ? '.webp' : '.jpg';
+            }
+
+            function getTimestampStamp() {
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+            }
+
+            function registerObjectUrl(blob) {
+                const url = URL.createObjectURL(blob);
+                state.objectUrls.add(url);
+                return url;
+            }
+
+            function revokeAllObjectUrls() {
+                for (const url of state.objectUrls) {
+                    URL.revokeObjectURL(url);
+                }
+                state.objectUrls.clear();
+            }
+
+            function yieldToMain() {
+                return new Promise((resolve) => setTimeout(resolve, 0));
+            }
+
+            function getSelectedFormat() {
+                const checked = document.querySelector('input[name="outputFormat"]:checked');
+                return checked ? checked.value : 'image/jpeg';
+            }
+
+            function getSelectedCompressionMode() {
+                const checked = document.querySelector('input[name="compressionMode"]:checked');
+                return checked ? checked.value : 'smart';
+            }
+
+            async function decodeImageSource(file) {
+                if (typeof createImageBitmap === 'function') {
+                    try {
+                        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                        if (bitmap.width > 0 && bitmap.height > 0) {
+                            return {
+                                source: bitmap,
+                                width: bitmap.width,
+                                height: bitmap.height,
+                                cleanup: () => bitmap.close()
+                            };
+                        }
+                        bitmap.close();
+                    } catch {
+                        // Fallback ke HTMLImageElement jika createImageBitmap tidak mendukung opsi/format
+                    }
+                }
+
+                return new Promise((resolve, reject) => {
+                    const tempUrl = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        if (!img.naturalWidth || !img.naturalHeight) {
+                            URL.revokeObjectURL(tempUrl);
+                            reject(new Error('Dimensi gambar tidak valid (0x0) atau file korup.'));
+                            return;
+                        }
+                        resolve({
+                            source: img,
+                            width: img.naturalWidth,
+                            height: img.naturalHeight,
+                            cleanup: () => URL.revokeObjectURL(tempUrl)
+                        });
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(tempUrl);
+                        reject(new Error('Browser gagal mendekode gambar (file rusak atau format tidak didukung).'));
+                    };
+                    img.src = tempUrl;
+                });
+            }
+
+            function computeTargetDimensions(origW, origH, maxWidthValue) {
+                if (maxWidthValue === 'original') {
+                    return { width: origW, height: origH };
+                }
+                const maxW = Number(maxWidthValue);
+                if (!Number.isFinite(maxW) || maxW <= 0 || origW <= maxW) {
+                    return { width: origW, height: origH };
+                }
+                const ratio = maxW / origW;
+                return {
+                    width: maxW,
+                    height: Math.max(1, Math.round(origH * ratio))
+                };
+            }
+
+            function renderToCanvas(source, targetW, targetH) {
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d', { alpha: false });
+                if (!ctx) {
+                    throw new Error('Gagal membuat Canvas 2D context.');
+                }
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(source, 0, 0, targetW, targetH);
+                return canvas;
+            }
+
+            function canvasToBlobAsync(canvas, mime, quality) {
+                return new Promise((resolve, reject) => {
+                    try {
+                        canvas.toBlob(
+                            (blob) => {
+                                if (!blob) {
+                                    reject(new Error('canvas.toBlob mengembalikan null.'));
+                                    return;
+                                }
+                                resolve(blob);
+                            },
+                            mime,
+                            quality
+                        );
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            }
+
+            async function validateImageBlob(blob, expectedMime) {
+                if (!blob || blob.size === 0) {
+                    return { valid: false, reason: 'Output blob kosong (0 bytes).' };
+                }
+
+                const headerBytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+
+                if (expectedMime === 'image/jpeg') {
+                    const validJpg =
+                        headerBytes.length >= 3 &&
+                        headerBytes[0] === 0xFF &&
+                        headerBytes[1] === 0xD8 &&
+                        headerBytes[2] === 0xFF;
+                    if (!validJpg) {
+                        return {
+                            valid: false,
+                            reason: 'Magic bytes gagal: header bukan JPEG valid (expected FF D8 FF).'
+                        };
+                    }
+                    return { valid: true, signature: 'FF D8 FF (JPG)' };
+                }
+
+                if (expectedMime === 'image/webp') {
+                    const hasRiff =
+                        headerBytes.length >= 12 &&
+                        headerBytes[0] === 0x52 &&
+                        headerBytes[1] === 0x49 &&
+                        headerBytes[2] === 0x46 &&
+                        headerBytes[3] === 0x46;
+                    const hasWebp =
+                        headerBytes.length >= 12 &&
+                        headerBytes[8] === 0x57 &&
+                        headerBytes[9] === 0x45 &&
+                        headerBytes[10] === 0x42 &&
+                        headerBytes[11] === 0x50;
+                    if (!hasRiff || !hasWebp) {
+                        return {
+                            valid: false,
+                            reason: 'Magic bytes gagal: header bukan WebP valid (expected RIFF....WEBP; encoder browser mungkin tidak mendukung WebP).'
+                        };
+                    }
+                    return { valid: true, signature: 'RIFF/WEBP' };
+                }
+
+                return { valid: false, reason: `Format target tidak dikenali: ${expectedMime}` };
+            }
+
+            async function processSingleItem(item, usedNames) {
+                const mime = getSelectedFormat();
+                const mode = getSelectedCompressionMode();
+                const resizePreset = els.resizePreset.value;
+                const manualQuality = Number(els.manualQualityRange.value) / 100;
+                const safeCapEnabled = els.safeCap1280.checked;
+
+                let decoded = null;
+                let canvas = null;
+
+                try {
+                    decoded = await decodeImageSource(item.file);
+                    item.origW = decoded.width;
+                    item.origH = decoded.height;
+
+                    let { width: targetW, height: targetH } = computeTargetDimensions(
+                        decoded.width,
+                        decoded.height,
+                        resizePreset
+                    );
+
+                    canvas = renderToCanvas(decoded.source, targetW, targetH);
+
+                    let chosenBlob = null;
+                    let chosenQuality = 0.85;
+                    let note = '';
+
+                    if (mode === 'balanced') {
+                        chosenQuality = 0.85;
+                        chosenBlob = await canvasToBlobAsync(canvas, mime, chosenQuality);
+                        note = 'Seimbang (q=0.85, EXIF bersih)';
+                    } else if (mode === 'manual') {
+                        chosenQuality = manualQuality;
+                        chosenBlob = await canvasToBlobAsync(canvas, mime, chosenQuality);
+                        note = `Manual (q=${chosenQuality.toFixed(2)})`;
+                    } else {
+                        const origSize = item.file.size;
+                        let bestBlob = null;
+                        let bestQuality = SMART_QUALITY_STEPS[0];
+
+                        for (const q of SMART_QUALITY_STEPS) {
+                            const candidate = await canvasToBlobAsync(canvas, mime, q);
+                            if (!bestBlob || candidate.size < bestBlob.size) {
+                                bestBlob = candidate;
+                                bestQuality = q;
+                            }
+                            const savingsRatio = origSize > 0 ? (origSize - candidate.size) / origSize : 0;
+                            if (candidate.size < origSize && savingsRatio >= 0.10) {
+                                bestBlob = candidate;
+                                bestQuality = q;
+                                break;
+                            }
+                        }
+
+                        if (
+                            bestBlob.size >= origSize &&
+                            resizePreset === 'original' &&
+                            safeCapEnabled &&
+                            Math.max(decoded.width, decoded.height) > 1280
+                        ) {
+                            canvas.width = 0;
+                            canvas.height = 0;
+                            const scale = 1280 / Math.max(decoded.width, decoded.height);
+                            targetW = Math.max(1, Math.round(decoded.width * scale));
+                            targetH = Math.max(1, Math.round(decoded.height * scale));
+                            canvas = renderToCanvas(decoded.source, targetW, targetH);
+
+                            for (const q of [0.78, 0.70, 0.62]) {
+                                const candidate = await canvasToBlobAsync(canvas, mime, q);
+                                if (candidate.size < bestBlob.size) {
+                                    bestBlob = candidate;
+                                    bestQuality = q;
+                                }
+                                if (candidate.size < origSize && (origSize - candidate.size) / origSize >= 0.10) {
+                                    break;
+                                }
+                            }
+                            note = `Smart Auto + Batas Aman 1280px (q=${bestQuality.toFixed(2)})`;
+                        } else {
+                            if (bestBlob.size >= origSize) {
+                                const fallbackCandidate = await canvasToBlobAsync(canvas, mime, 0.54);
+                                if (fallbackCandidate.size < bestBlob.size) {
+                                    bestBlob = fallbackCandidate;
+                                    bestQuality = 0.54;
+                                }
+                            }
+                            note = `Smart Auto (q=${bestQuality.toFixed(2)})`;
+                        }
+
+                        chosenBlob = bestBlob;
+                        chosenQuality = bestQuality;
+                    }
+
+                    const validation = await validateImageBlob(chosenBlob, mime);
+                    if (!validation.valid) {
+                        throw new Error(validation.reason);
+                    }
+
+                    const ext = getExtensionForMime(mime);
+                    const base = sanitizeBaseName(item.file.name);
+                    let finalName = `${base}${ext}`;
+                    let counter = 2;
+                    while (usedNames.has(finalName.toLowerCase())) {
+                        finalName = `${base}_${counter}${ext}`;
+                        counter += 1;
+                    }
+                    usedNames.add(finalName.toLowerCase());
+
+                    item.status = 'valid';
+                    item.outputName = finalName;
+                    item.outputBlob = chosenBlob;
+                    item.thumbUrl = registerObjectUrl(chosenBlob);
+                    item.newW = targetW;
+                    item.newH = targetH;
+                    item.qualityUsed = chosenQuality;
+                    item.note = note;
+                    item.signature = validation.signature;
+                    item.errorReason = '';
+                } catch (err) {
+                    item.status = 'failed';
+                    item.outputBlob = null;
+                    item.outputName = item.file.name;
+                    item.errorReason = err instanceof Error ? err.message : String(err);
+                } finally {
+                    if (canvas) {
+                        canvas.width = 0;
+                        canvas.height = 0;
+                    }
+                    if (decoded) {
+                        decoded.cleanup();
+                    }
+                }
+            }
+
+            function addFilesToQueue(fileList) {
+                if (state.isProcessing) return;
+
+                const incoming = Array.from(fileList).filter((f) => {
+                    if (f.type && f.type.startsWith('image/')) return true;
+                    return /\.(webp|png|jpe?g|bmp|avif|gif)$/i.test(f.name);
+                });
+
+                if (incoming.length === 0) return;
+
+                revokeAllObjectUrls();
+                let nextId = state.items.length + 1;
+
+                for (const file of incoming) {
+                    state.items.push({
+                        id: `img-${Date.now()}-${nextId++}`,
+                        file,
+                        status: 'pending',
+                        outputName: `${sanitizeBaseName(file.name)}${getExtensionForMime(getSelectedFormat())}`,
+                        outputBlob: null,
+                        thumbUrl: '',
+                        origW: 0,
+                        origH: 0,
+                        newW: 0,
+                        newH: 0,
+                        qualityUsed: 0,
+                        note: 'Menunggu proses',
+                        signature: '',
+                        errorReason: ''
+                    });
+                }
+
+                for (const item of state.items) {
+                    item.status = 'pending';
+                    item.outputBlob = null;
+                    item.thumbUrl = '';
+                    item.errorReason = '';
+                }
+
+                resetProgressUI();
+                renderAll();
+            }
+
+            function clearQueue() {
+                if (state.isProcessing) return;
+                revokeAllObjectUrls();
+                state.items = [];
+                els.fileInput.value = '';
+                els.overrideUnder25.checked = false;
+                resetProgressUI();
+                renderAll();
+            }
+
+            function trimQueueTo100() {
+                if (state.isProcessing || state.items.length <= MAX_BATCH) return;
+                state.items = state.items.slice(0, MAX_BATCH);
+                renderAll();
+            }
+
+            function resetProgressUI() {
+                els.batchProgress.value = 0;
+                els.progressPct.textContent = '0%';
+                els.progressLabel.textContent = state.items.length
+                    ? `${state.items.length} foto siap diproses.`
+                    : 'Menunggu file untuk diproses...';
+            }
+
+            function updateBatchValidationUI() {
+                const count = state.items.length;
+                els.queueCountText.textContent = `${count} foto dipilih`;
+                els.queueCountPill.className = 'queue-count-pill';
+                els.trimTo100Btn.hidden = count <= MAX_BATCH;
+
+                if (count === 0) {
+                    els.batchValidationAlert.hidden = true;
+                    els.overrideWrapper.hidden = true;
+                    return;
+                }
+
+                if (count < MIN_BATCH) {
+                    els.queueCountPill.classList.add('warn');
+                    els.batchValidationAlert.className = 'alert alert-warn';
+                    els.batchValidationAlert.hidden = false;
+                    els.overrideWrapper.hidden = false;
+                    els.batchValidationMsg.innerHTML =
+                        `Jumlah saat ini <strong>${count} foto</strong>. Rentang batch standar adalah <strong>${MIN_BATCH}–${MAX_BATCH} foto</strong> agar konsisten dengan pelatihan YOLO.`;
+                } else if (count > MAX_BATCH) {
+                    els.queueCountPill.classList.add('error');
+                    els.batchValidationAlert.className = 'alert alert-danger';
+                    els.batchValidationAlert.hidden = false;
+                    els.overrideWrapper.hidden = true;
+                    els.batchValidationMsg.innerHTML =
+                        `Jumlah melebihi batas maksimal <strong>${MAX_BATCH} foto</strong> (${count} dipilih). Klik <strong>Ambil 100 Pertama</strong> atau kosongkan antrean untuk menjaga performa memori browser.`;
+                } else {
+                    els.queueCountPill.classList.add('valid');
+                    els.batchValidationAlert.className = 'alert alert-success';
+                    els.batchValidationAlert.hidden = false;
+                    els.overrideWrapper.hidden = true;
+                    els.batchValidationMsg.innerHTML =
+                        `<strong>${count} foto</strong> berada dalam rentang optimal (${MIN_BATCH}–${MAX_BATCH} foto). Siap dikonversi &amp; divalidasi.`;
+                }
+            }
+
+            function updateActionButtons() {
+                const count = state.items.length;
+                const canStartUnder25 = count > 0 && count < MIN_BATCH && els.overrideUnder25.checked;
+                const countEligible = (count >= MIN_BATCH && count <= MAX_BATCH) || canStartUnder25;
+                const validCount = state.items.filter((i) => i.status === 'valid').length;
+
+                els.clearQueueBtn.disabled = state.isProcessing || count === 0;
+                els.startProcessBtn.disabled = state.isProcessing || !countEligible;
+                els.cancelProcessBtn.disabled = !state.isProcessing;
+                els.downloadZipBtn.disabled =
+                    state.isProcessing || validCount === 0 || typeof window.JSZip === 'undefined';
+            }
+
+            function updateStatsDashboard() {
+                const total = state.items.length;
+                const validItems = state.items.filter((i) => i.status === 'valid');
+                const failedItems = state.items.filter((i) => i.status === 'failed');
+
+                let origBytes = 0;
+                let newBytes = 0;
+                for (const item of validItems) {
+                    origBytes += item.file.size;
+                    newBytes += item.outputBlob ? item.outputBlob.size : 0;
+                }
+
+                const savingsPct = origBytes > 0 ? ((origBytes - newBytes) / origBytes) * 100 : 0;
+
+                els.statTotal.textContent = String(total);
+                els.statSuccess.textContent = String(validItems.length);
+                els.statFailed.textContent = String(failedItems.length);
+                els.statSavings.textContent = origBytes > 0 ? `${savingsPct.toFixed(1)}%` : '0%';
+                els.statSizeCompare.textContent = `${formatMB(origBytes)} → ${formatMB(newBytes)}`;
+
+                els.countAll.textContent = String(total);
+                els.countValid.textContent = String(validItems.length);
+                els.countFailed.textContent = String(failedItems.length);
+
+                if (failedItems.length > 0) {
+                    els.errorLogBox.hidden = false;
+                    els.errorLogList.innerHTML = failedItems
+                        .map((item) => `<li><strong>${escapeHtml(item.file.name)}</strong>: ${escapeHtml(item.errorReason)}</li>`)
+                        .join('');
+                } else {
+                    els.errorLogBox.hidden = true;
+                    els.errorLogList.innerHTML = '';
+                }
+            }
+
+            function renderTableRows() {
+                const filtered = state.items.filter((item) => {
+                    if (state.activeFilter === 'valid') return item.status === 'valid';
+                    if (state.activeFilter === 'failed') return item.status === 'failed';
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    const emptyMsg =
+                        state.items.length === 0
+                            ? 'Belum ada gambar di antrean. Seret 25–100 gambar ke area unggah untuk memulai.'
+                            : 'Tidak ada item yang cocok dengan filter status saat ini.';
+                    els.resultsTbody.innerHTML = `
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="fa-regular fa-images" aria-hidden="true"></i>
+                  <p>${escapeHtml(emptyMsg)}</p>
+                </div>
+              </td>
+            </tr>
+          `;
+                    return;
+                }
+
+                const rowsHtml = filtered.map((item) => {
+                    const origSizeStr = formatBytes(item.file.size);
+                    let thumbHtml = '<div class="thumb-placeholder" aria-hidden="true"><i class="fa-regular fa-image"></i></div>';
+                    if (item.status === 'valid' && item.thumbUrl) {
+                        thumbHtml = `<img class="thumb-img" src="${item.thumbUrl}" alt="${escapeHtml(item.outputName)}" width="48" height="48" loading="lazy">`;
+                    } else if (item.status === 'failed') {
+                        thumbHtml = '<div class="thumb-placeholder" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div>';
+                    }
+
+                    let resHtml = '<span class="sub-detail">Menunggu proses</span>';
+                    if (item.status === 'valid') {
+                        resHtml = `<span class="mono-num">${item.newW} × ${item.newH} px</span><span class="sub-detail mono-num">Asli: ${item.origW} × ${item.origH} px</span>`;
+                    } else if (item.status === 'failed') {
+                        resHtml = item.origW > 0 ? `<span class="mono-num">${item.origW} × ${item.origH} px</span>` : '—';
+                    }
+
+                    let sizeHtml = `<span class="mono-num">${origSizeStr} → —</span>`;
+                    if (item.status === 'valid' && item.outputBlob) {
+                        const newSizeStr = formatBytes(item.outputBlob.size);
+                        const pct = item.file.size > 0
+                            ? ((item.file.size - item.outputBlob.size) / item.file.size) * 100
+                            : 0;
+                        const pctLabel = pct >= 0 ? `-${pct.toFixed(1)}%` : `+${Math.abs(pct).toFixed(1)}%`;
+                        const pctClass = pct > 0 ? 'good' : 'warn';
+                        sizeHtml = `
+              <span class="mono-num">${origSizeStr} → <strong>${newSizeStr}</strong></span>
+              <span class="savings-tag ${pctClass}">${pctLabel}</span>
+              <span class="sub-detail">${escapeHtml(item.note)}</span>
+            `;
+                    }
+
+                    let statusHtml = '<span class="status-badge pending"><i class="fa-regular fa-clock" aria-hidden="true"></i> Antrean</span>';
+                    if (item.status === 'valid') {
+                        statusHtml = `<span class="status-badge pass"><i class="fa-solid fa-check" aria-hidden="true"></i> Valid ${escapeHtml(item.signature)}</span>`;
+                    } else if (item.status === 'failed') {
+                        statusHtml = `<span class="status-badge fail"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Gagal</span><span class="sub-detail" style="color: var(--red-700);">${escapeHtml(item.errorReason)}</span>`;
+                    }
+
+                    const actionHtml =
+                        item.status === 'valid'
+                            ? `<button type="button" class="btn btn-secondary btn-sm js-download-one" data-id="${escapeHtml(item.id)}"><i class="fa-solid fa-download" aria-hidden="true"></i> Unduh</button>`
+                            : '<span class="sub-detail">—</span>';
+
+                    return `
+            <tr>
+              <th scope="row">
+                <div class="file-cell">
+                  ${thumbHtml}
+                  <div>
+                    <div class="file-name-new">${escapeHtml(item.outputName)}</div>
+                    <div class="file-name-orig">Sumber: ${escapeHtml(item.file.name)}</div>
+                  </div>
+                </div>
+              </th>
+              <td>${resHtml}</td>
+              <td>${sizeHtml}</td>
+              <td>${statusHtml}</td>
+              <td>${actionHtml}</td>
+            </tr>
+          `;
+                });
+
+                els.resultsTbody.innerHTML = rowsHtml.join('');
+            }
+
+            function renderAll() {
+                updateBatchValidationUI();
+                updateStatsDashboard();
+                renderTableRows();
+                updateActionButtons();
+            }
+
+            async function runBatchPipeline() {
+                if (state.isProcessing || state.items.length === 0) return;
+
+                state.isProcessing = true;
+                state.abortRequested = false;
+                revokeAllObjectUrls();
+
+                for (const item of state.items) {
+                    item.status = 'pending';
+                    item.outputBlob = null;
+                    item.thumbUrl = '';
+                    item.errorReason = '';
+                }
+
+                updateActionButtons();
+                const usedNames = new Set();
+                const total = state.items.length;
+
+                for (let idx = 0; idx < total; idx += 1) {
+                    if (state.abortRequested) break;
+
+                    const item = state.items[idx];
+                    els.progressLabel.textContent = `Memproses (${idx + 1}/${total}): ${item.file.name}`;
+                    await yieldToMain();
+
+                    await processSingleItem(item, usedNames);
+
+                    const pct = Math.round(((idx + 1) / total) * 100);
+                    els.batchProgress.value = pct;
+                    els.progressPct.textContent = `${pct}%`;
+
+                    updateStatsDashboard();
+                    renderTableRows();
+                }
+
+                state.isProcessing = false;
+
+                const validCount = state.items.filter((i) => i.status === 'valid').length;
+                const failedCount = state.items.filter((i) => i.status === 'failed').length;
+
+                if (state.abortRequested) {
+                    els.progressLabel.textContent = `Proses dibatalkan (${validCount} berhasil, ${failedCount} gagal).`;
+                } else {
+                    els.progressLabel.textContent = `Selesai! ${validCount} file lolos validasi Roboflow, ${failedCount} gagal.`;
+                }
+                els.liveStatusAnnouncement.textContent = els.progressLabel.textContent;
+
+                updateActionButtons();
+            }
+
+            function downloadBlob(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            async function downloadAllAsZip() {
+                if (!checkJSZipAvailability()) return;
+
+                const validItems = state.items.filter((i) => i.status === 'valid' && i.outputBlob);
+                if (validItems.length === 0) return;
+
+                els.downloadZipBtn.disabled = true;
+                els.downloadZipBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Mengemas ZIP...';
+
+                try {
+                    const zip = new window.JSZip();
+                    for (const item of validItems) {
+                        zip.file(item.outputName, item.outputBlob, { compression: 'STORE' });
+                    }
+
+                    const zipBlob = await zip.generateAsync({ type: 'blob' });
+                    const zipName = `roboflow-dataset-${getTimestampStamp()}.zip`;
+                    downloadBlob(zipBlob, zipName);
+                    els.liveStatusAnnouncement.textContent = `Arsip ${zipName} berhasil diunduh dengan ${validItems.length} gambar valid.`;
+                } catch (err) {
+                    alert(`Gagal membuat arsip ZIP: ${err instanceof Error ? err.message : String(err)}`);
+                } finally {
+                    els.downloadZipBtn.innerHTML = '<i class="fa-solid fa-file-zipper" aria-hidden="true"></i> Unduh Semua (.ZIP)';
+                    updateActionButtons();
+                }
+            }
+
+            els.dropzone.addEventListener('click', () => {
+                if (!state.isProcessing) els.fileInput.click();
+            });
+
+            els.dropzone.addEventListener('keydown', (e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && !state.isProcessing) {
+                    e.preventDefault();
+                    els.fileInput.click();
+                }
+            });
+
+            els.fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    addFilesToQueue(e.target.files);
+                    e.target.value = '';
+                }
+            });
+
+            els.dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!state.isProcessing) els.dropzone.classList.add('is-dragover');
+            });
+
+            els.dropzone.addEventListener('dragleave', () => {
+                els.dropzone.classList.remove('is-dragover');
+            });
+
+            els.dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                els.dropzone.classList.remove('is-dragover');
+                if (!state.isProcessing && e.dataTransfer && e.dataTransfer.files) {
+                    addFilesToQueue(e.dataTransfer.files);
+                }
+            });
+
+            els.clearQueueBtn.addEventListener('click', clearQueue);
+            els.trimTo100Btn.addEventListener('click', trimQueueTo100);
+            els.overrideUnder25.addEventListener('change', updateActionButtons);
+
+            document.querySelectorAll('input[name="compressionMode"]').forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    const isManual = getSelectedCompressionMode() === 'manual';
+                    els.manualQualityPanel.hidden = !isManual;
+                    syncOriginalDimWarning();
+                });
+            });
+
+            els.manualQualityRange.addEventListener('input', (e) => {
+                const val = Number(e.target.value);
+                els.manualQualityValue.textContent = `${val}%`;
+                els.manualHighWarn.hidden = val <= 90;
+            });
+
+            function syncOriginalDimWarning() {
+                const isOriginal = els.resizePreset.value === 'original';
+                els.originalDimWarning.hidden = !isOriginal;
+            }
+            els.resizePreset.addEventListener('change', syncOriginalDimWarning);
+
+            els.startProcessBtn.addEventListener('click', runBatchPipeline);
+            els.cancelProcessBtn.addEventListener('click', () => {
+                if (state.isProcessing) {
+                    state.abortRequested = true;
+                    els.cancelProcessBtn.disabled = true;
+                }
+            });
+
+            els.downloadZipBtn.addEventListener('click', downloadAllAsZip);
+
+            els.resultsTbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('.js-download-one');
+                if (!btn) return;
+                const id = btn.getAttribute('data-id');
+                const target = state.items.find((i) => i.id === id);
+                if (target && target.status === 'valid' && target.outputBlob) {
+                    downloadBlob(target.outputBlob, target.outputName);
+                }
+            });
+
+            els.filterTabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    state.activeFilter = tab.getAttribute('data-filter') || 'all';
+                    els.filterTabs.forEach((btn) => {
+                        btn.setAttribute('aria-pressed', btn === tab ? 'true' : 'false');
+                    });
+                    renderTableRows();
+                });
+            });
+
+            syncOriginalDimWarning();
+            renderAll();
+        })();
+    </script>
+</body>
+
+</html>
