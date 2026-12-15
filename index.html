@@ -210,6 +210,28 @@
             color: var(--indigo-600);
         }
 
+                .max-batch-select {
+                    padding: 0.35rem 2rem 0.35rem 0.65rem;
+                    border: 1px solid var(--border-color);
+                    border-radius: var(--radius-sm);
+                    background: var(--bg-card);
+                    color: var(--text-primary);
+                    font-size: 0.85rem;
+                    font-weight: 500;
+                    cursor: pointer;
+                    appearance: none;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+                    background-repeat: no-repeat;
+                    background-position: right 0.5rem center;
+                    background-size: 12px;
+                }
+
+                .max-batch-select:focus {
+                    outline: none;
+                    border-color: var(--indigo-500);
+                    box-shadow: 0 0 0 3px var(--indigo-100);
+                }
+
         .card-body {
             padding: 1.25rem;
         }
@@ -1070,7 +1092,13 @@
                 <section class="card" aria-labelledby="uploadHeading">
                     <div class="card-header">
                         <h2 id="uploadHeading"><i class="fa-solid fa-images" aria-hidden="true"></i> 1. Antrean Gambar
-                            (25–100 Foto)</h2>
+                                                    (Maks. <select id="maxBatchSelect" class="max-batch-select" aria-label="Batas maksimal foto per batch">
+                                                        <option value="10">10</option>
+                                                        <option value="50">50</option>
+                                                        <option value="100" selected>100</option>
+                                                        <option value="250">250</option>
+                                                        <option value="500">500</option>
+                                                    </select> Foto)</h2>
                         <button type="button" id="clearQueueBtn" class="btn btn-secondary btn-sm" disabled>
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Kosongkan
                         </button>
@@ -1084,8 +1112,8 @@
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
                             <p class="dropzone-title">Seret &amp; lepas foto dataset ke sini</p>
-                            <p class="dropzone-sub">Mendukung WebP, PNG (alpha), JPG, AVIF, BMP • Batch ideal 25–100
-                                foto</p>
+                            <p class="dropzone-sub">Mendukung WebP, PNG (alpha), JPG, AVIF, BMP • Maksimal <span id="maxBatchDisplay">100</span> foto per
+                                batch</p>
                             <span class="btn btn-primary btn-sm" aria-hidden="true">
                                 <i class="fa-solid fa-folder-open"></i> Pilih File Gambar
                             </span>
@@ -1097,7 +1125,7 @@
                                 <span id="queueCountText">0 foto dipilih</span>
                             </span>
                             <button type="button" id="trimTo100Btn" class="btn btn-secondary btn-sm" hidden>
-                                <i class="fa-solid fa-scissors" aria-hidden="true"></i> Ambil 100 Pertama
+                                <i class="fa-solid fa-scissors" aria-hidden="true"></i> Ambil <span id="trimCountDisplay">100</span> Pertama
                             </button>
                         </div>
 
@@ -1105,11 +1133,6 @@
                             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                             <div>
                                 <div id="batchValidationMsg"></div>
-                                <label id="overrideWrapper" class="checkbox-inline" hidden>
-                                    <input type="checkbox" id="overrideUnder25">
-                                    <span><strong>Override Mode Uji:</strong> Izinkan memproses kurang dari 25 foto
-                                        untuk pengujian cepat.</span>
-                                </label>
                             </div>
                         </div>
                     </div>
@@ -1325,8 +1348,8 @@
                                     <td colspan="5">
                                         <div class="empty-state">
                                             <i class="fa-regular fa-images" aria-hidden="true"></i>
-                                            <p>Belum ada gambar di antrean. Seret 25–100 gambar ke area unggah untuk
-                                                memulai.</p>
+                                            <p>Belum ada gambar di antrean. Seret gambar (maks. <span id="maxBatchDisplayEmpty">100</span> foto per batch) ke
+                                                area unggah untuk memulai.</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -1355,8 +1378,6 @@
         (() => {
             'use strict';
 
-            const MIN_BATCH = 25;
-            const MAX_BATCH = 100;
             const SMART_QUALITY_STEPS = [0.85, 0.78, 0.70, 0.62];
 
             const state = {
@@ -1375,10 +1396,12 @@
                 queueCountPill: document.getElementById('queueCountPill'),
                 queueCountText: document.getElementById('queueCountText'),
                 trimTo100Btn: document.getElementById('trimTo100Btn'),
+                            trimCountDisplay: document.getElementById('trimCountDisplay'),
+                            maxBatchSelect: document.getElementById('maxBatchSelect'),
+                            maxBatchDisplay: document.getElementById('maxBatchDisplay'),
+                            maxBatchDisplayEmpty: document.getElementById('maxBatchDisplayEmpty'),
                 batchValidationAlert: document.getElementById('batchValidationAlert'),
                 batchValidationMsg: document.getElementById('batchValidationMsg'),
-                overrideWrapper: document.getElementById('overrideWrapper'),
-                overrideUnder25: document.getElementById('overrideUnder25'),
                 manualQualityPanel: document.getElementById('manualQualityPanel'),
                 manualQualityRange: document.getElementById('manualQualityRange'),
                 manualQualityValue: document.getElementById('manualQualityValue'),
@@ -1412,6 +1435,10 @@
                 els.jszipErrorBanner.hidden = available;
                 return available;
             }
+
+                        function getMaxBatch() {
+                            return Number(els.maxBatchSelect.value);
+                        }
 
             const jszipScript = document.getElementById('jszip-cdn');
             if (jszipScript) {
@@ -1813,14 +1840,14 @@
                 revokeAllObjectUrls();
                 state.items = [];
                 els.fileInput.value = '';
-                els.overrideUnder25.checked = false;
                 resetProgressUI();
                 renderAll();
             }
 
-            function trimQueueTo100() {
-                if (state.isProcessing || state.items.length <= MAX_BATCH) return;
-                state.items = state.items.slice(0, MAX_BATCH);
+            function trimQueueToMax() {
+                            const maxBatch = getMaxBatch();
+                            if (state.isProcessing || state.items.length <= maxBatch) return;
+                            state.items = state.items.slice(0, maxBatch);
                 renderAll();
             }
 
@@ -1834,44 +1861,37 @@
 
             function updateBatchValidationUI() {
                 const count = state.items.length;
+                            const maxBatch = getMaxBatch();
                 els.queueCountText.textContent = `${count} foto dipilih`;
                 els.queueCountPill.className = 'queue-count-pill';
-                els.trimTo100Btn.hidden = count <= MAX_BATCH;
+                            els.trimTo100Btn.hidden = count <= maxBatch;
+                                            els.maxBatchDisplay.textContent = maxBatch;
+                                            if (els.trimCountDisplay) els.trimCountDisplay.textContent = maxBatch;
 
                 if (count === 0) {
                     els.batchValidationAlert.hidden = true;
-                    els.overrideWrapper.hidden = true;
                     return;
                 }
 
-                if (count < MIN_BATCH) {
-                    els.queueCountPill.classList.add('warn');
-                    els.batchValidationAlert.className = 'alert alert-warn';
-                    els.batchValidationAlert.hidden = false;
-                    els.overrideWrapper.hidden = false;
-                    els.batchValidationMsg.innerHTML =
-                        `Jumlah saat ini <strong>${count} foto</strong>. Rentang batch standar adalah <strong>${MIN_BATCH}–${MAX_BATCH} foto</strong> agar konsisten dengan pelatihan YOLO.`;
-                } else if (count > MAX_BATCH) {
+                            if (count > maxBatch) {
                     els.queueCountPill.classList.add('error');
                     els.batchValidationAlert.className = 'alert alert-danger';
                     els.batchValidationAlert.hidden = false;
-                    els.overrideWrapper.hidden = true;
                     els.batchValidationMsg.innerHTML =
-                        `Jumlah melebihi batas maksimal <strong>${MAX_BATCH} foto</strong> (${count} dipilih). Klik <strong>Ambil 100 Pertama</strong> atau kosongkan antrean untuk menjaga performa memori browser.`;
+                                    `Jumlah melebihi batas maksimal <strong>${maxBatch} foto</strong> (${count} dipilih). Klik <strong>Ambil ${maxBatch} Pertama</strong> atau kosongkan antrean untuk menjaga performa memori browser.`;
                 } else {
                     els.queueCountPill.classList.add('valid');
                     els.batchValidationAlert.className = 'alert alert-success';
                     els.batchValidationAlert.hidden = false;
-                    els.overrideWrapper.hidden = true;
                     els.batchValidationMsg.innerHTML =
-                        `<strong>${count} foto</strong> berada dalam rentang optimal (${MIN_BATCH}–${MAX_BATCH} foto). Siap dikonversi &amp; divalidasi.`;
+                                    `<strong>${count} foto</strong> siap dikonversi &amp; divalidasi (maksimal ${maxBatch} foto per batch).`;
                 }
             }
 
             function updateActionButtons() {
                 const count = state.items.length;
-                const canStartUnder25 = count > 0 && count < MIN_BATCH && els.overrideUnder25.checked;
-                const countEligible = (count >= MIN_BATCH && count <= MAX_BATCH) || canStartUnder25;
+                            const maxBatch = getMaxBatch();
+                            const countEligible = count >= 1 && count <= maxBatch;
                 const validCount = state.items.filter((i) => i.status === 'valid').length;
 
                 els.clearQueueBtn.disabled = state.isProcessing || count === 0;
@@ -1924,9 +1944,10 @@
                 });
 
                 if (filtered.length === 0) {
-                    const emptyMsg =
+                    const maxBatch = getMaxBatch();
+                                        const emptyMsg =
                         state.items.length === 0
-                            ? 'Belum ada gambar di antrean. Seret 25–100 gambar ke area unggah untuk memulai.'
+                                                ? `Belum ada gambar di antrean. Seret gambar (maks. ${maxBatch} foto per batch) ke area unggah untuk memulai.`
                             : 'Tidak ada item yang cocok dengan filter status saat ini.';
                     els.resultsTbody.innerHTML = `
             <tr>
@@ -2137,8 +2158,14 @@
             });
 
             els.clearQueueBtn.addEventListener('click', clearQueue);
-            els.trimTo100Btn.addEventListener('click', trimQueueTo100);
-            els.overrideUnder25.addEventListener('change', updateActionButtons);
+                        els.trimTo100Btn.addEventListener('click', trimQueueToMax);
+                        els.maxBatchSelect.addEventListener('change', () => {
+                            els.trimCountDisplay.textContent = els.maxBatchSelect.value;
+                            els.maxBatchDisplay.textContent = els.maxBatchSelect.value;
+                                                    if (els.maxBatchDisplayEmpty) els.maxBatchDisplayEmpty.textContent = els.maxBatchSelect.value;
+                            updateBatchValidationUI();
+                            updateActionButtons();
+                        });
 
             document.querySelectorAll('input[name="compressionMode"]').forEach((radio) => {
                 radio.addEventListener('change', () => {
